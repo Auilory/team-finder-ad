@@ -114,7 +114,7 @@ python manage.py runserver
 
 ---
 
-## Инструкция для ревьюера
+## Инструкция
 
 ### Тестовые учётные записи (после выполнения `python manage.py seed_data`)
 
