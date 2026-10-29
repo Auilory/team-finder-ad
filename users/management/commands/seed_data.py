@@ -1,7 +1,10 @@
+from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
+from constants import STATUS_CLOSED, STATUS_OPEN
 from projects.models import Project
-from users.models import User
+
+User = get_user_model()
 
 
 class Command(BaseCommand):
@@ -93,7 +96,7 @@ class Command(BaseCommand):
                 ),
                 "owner": maria,
                 "github_url": "https://github.com/maria-sokolova/ai-code-reviewer",
-                "status": "open",
+                "status": STATUS_OPEN,
                 "participants": [maria, alexey, elena],
             },
             {
@@ -104,7 +107,7 @@ class Command(BaseCommand):
                 ),
                 "owner": alexey,
                 "github_url": "https://github.com/alexey-morozov/study-buddy",
-                "status": "open",
+                "status": STATUS_OPEN,
                 "participants": [alexey, maria, dmitry],
             },
             {
@@ -115,7 +118,7 @@ class Command(BaseCommand):
                 ),
                 "owner": dmitry,
                 "github_url": "https://github.com/dmitry-volkov/ecotracker",
-                "status": "open",
+                "status": STATUS_OPEN,
                 "participants": [dmitry, ivan],
             },
             {
@@ -126,7 +129,7 @@ class Command(BaseCommand):
                 ),
                 "owner": elena,
                 "github_url": "https://github.com/elena-novikova/smartdocs-ocr",
-                "status": "closed",
+                "status": STATUS_CLOSED,
                 "participants": [elena, alexey],
             },
             {
@@ -137,7 +140,7 @@ class Command(BaseCommand):
                 ),
                 "owner": ivan,
                 "github_url": "https://github.com/ivan-kuznetsov/cloud-deploy",
-                "status": "open",
+                "status": STATUS_OPEN,
                 "participants": [ivan, maria],
             },
             {
@@ -148,7 +151,7 @@ class Command(BaseCommand):
                 ),
                 "owner": maria,
                 "github_url": "https://github.com/maria-sokolova/event-pulse",
-                "status": "closed",
+                "status": STATUS_CLOSED,
                 "participants": [maria, dmitry, elena, ivan],
             },
         ]

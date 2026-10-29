@@ -1,10 +1,12 @@
 import re
-from urllib.parse import urlparse
 
 from django import forms
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 
-from .models import User
+from mixins import GitHubUrlValidatorMixin
+
+User = get_user_model()
 
 
 class RegisterForm(forms.ModelForm):
@@ -16,11 +18,6 @@ class RegisterForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ("name", "surname", "email", "password")
-        labels = {
-            "name": "Имя",
-            "surname": "Фамилия",
-            "email": "Электронная почта",
-        }
 
     def save(self, commit=True):
         user = super().save(commit=False)
@@ -35,17 +32,10 @@ class LoginForm(forms.Form):
     password = forms.CharField(label="Пароль", widget=forms.PasswordInput)
 
 
-class EditProfileForm(forms.ModelForm):
+class EditProfileForm(GitHubUrlValidatorMixin, forms.ModelForm):
     class Meta:
         model = User
         fields = ("name", "surname", "avatar", "about", "phone", "github_url")
-        labels = {
-            "name": "Имя",
-            "surname": "Фамилия",
-            "about": "О себе",
-            "phone": "Телефон",
-            "github_url": "Ссылка на GitHub",
-        }
         widgets = {
             "avatar": forms.FileInput(),
         }
@@ -77,15 +67,3 @@ class EditProfileForm(forms.ModelForm):
                 "Пользователь с таким номером телефона уже существует."
             )
         return phone
-
-    def clean_github_url(self):
-        url = self.cleaned_data.get("github_url", "").strip()
-        if not url:
-            return ""
-        parsed = urlparse(url)
-        if parsed.scheme not in ("http", "https") or parsed.hostname not in (
-            "github.com",
-            "www.github.com",
-        ):
-            raise ValidationError("Ссылка должна указывать на домен github.com.")
-        return url

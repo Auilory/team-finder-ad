@@ -49,31 +49,30 @@ pip install -r requirements.txt
 cp .env_example .env
 ```
 
-Пример заполненного файла `.env` для **Варианта 1**:
+Пример заполненного файла `.env`:
 
 ```env
 DJANGO_SECRET_KEY=django-insecure-team-finder-var1-secret-key
 DJANGO_DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
 
 POSTGRES_DB=team_finder
 POSTGRES_USER=team_finder
 POSTGRES_PASSWORD=team_finder
 POSTGRES_HOST=localhost
 POSTGRES_PORT=5432
-
-TASK_VERSION=1
 ```
 
 | Переменная | Описание |
 |---|---|
 | `DJANGO_SECRET_KEY` | Секретный ключ Django |
 | `DJANGO_DEBUG` | Режим отладки (`True` для локальной разработки) |
+| `ALLOWED_HOSTS` | Разрешённые хосты через запятую (`localhost,127.0.0.1`) |
 | `POSTGRES_DB` | Имя базы данных PostgreSQL |
 | `POSTGRES_USER` | Пользователь PostgreSQL |
 | `POSTGRES_PASSWORD` | Пароль пользователя PostgreSQL |
 | `POSTGRES_HOST` | Хост базы данных (`localhost`) |
 | `POSTGRES_PORT` | Порт подключения к PostgreSQL (`5432` в соответствии с `docker-compose.yml`) |
-| `TASK_VERSION` | Номер варианта задания (`1` — использует шаблоны из `templates_var1`) |
 
 ### 3. Запуск базы данных PostgreSQL
 
@@ -115,7 +114,7 @@ python manage.py runserver
 
 ---
 
-## Инструкция
+## Инструкция для ревьюера
 
 ### Тестовые учётные записи (после выполнения `python manage.py seed_data`)
 
@@ -134,17 +133,17 @@ python manage.py runserver
 
 ### Основные страницы и функциональность (Вариант 1)
 
-- `/` — редирект на `/project/list/`.
+- `/` — редирект на список проектов (`/projects/list/`).
 - `/project/list/` и `/projects/list/` — список актуальных проектов (сортировка от новых к старым, пагинация по 12 карточек, добавление в избранное).
 - `/projects/favorites/` — страница избранных проектов текущего пользователя.
-- `/projects/<id>/` — детальная страница проекта (участие в проекте, добавление в избранное, редактирование и завершение проекта для автора).
-- `/projects/create-project/` и `/projects/<id>/edit/` — создание и редактирование проекта (с валидацией ссылки на `github.com`).
+- `/projects/<project_id>/` — детальная страница проекта (участие в проекте, добавление в избранное, редактирование и завершение проекта для автора).
+- `/projects/create-project/` и `/projects/<project_id>/edit/` — создание и редактирование проекта (с валидацией ссылки на `github.com`).
 - `/users/list/` — список участников платформы с пагинацией по 12 карточек и фильтрацией по параметру `?filter=`:
   - `owners-of-favorite-projects` — авторы избранных проектов;
   - `owners-of-participating-projects` — авторы проектов, в которых я участвую;
   - `interested-in-my-projects` — пользователи, которым нравятся мои проекты;
   - `participants-of-my-projects` — участники моих проектов.
-- `/users/<id>/` — профиль пользователя и список созданных им проектов.
+- `/users/<user_id>/` — профиль пользователя и список созданных им проектов.
 - `/users/edit-profile/` (`/users/edit_profile/`) — редактирование профиля с валидацией и нормализацией телефона (`8XXXXXXXXXX` / `+7XXXXXXXXXX` к виду `+7XXXXXXXXXX`) и проверкой домена `github.com`.
 - `/users/change_password/` (`/users/change-password/`) — смена пароля с сохранением текущей сессии.
 - `/users/register/`, `/users/login/`, `/users/logout/` — регистрация (с автогенерацией аватарки и автоматическим входом), вход по email и выход.
@@ -154,3 +153,9 @@ python manage.py runserver
 ```bash
 python manage.py test
 ```
+
+---
+
+## Автор
+- **Email:** ArKill-25@yandex.ru
+- **GitHub:** https://github.com/Auilory

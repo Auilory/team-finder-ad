@@ -1,13 +1,15 @@
 import shutil
 import tempfile
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from constants import STATUS_OPEN
 from projects.models import Project
 from users.forms import EditProfileForm
-from users.models import User
 
+User = get_user_model()
 TEMP_MEDIA_ROOT = tempfile.mkdtemp()
 
 
@@ -43,7 +45,7 @@ class UserModelAndViewsTests(TestCase):
         )
         self.assertRedirects(
             response,
-            "/project/list/",
+            reverse("projects:list"),
             fetch_redirect_response=False,
         )
         created = User.objects.get(email="anna@example.com")
@@ -66,14 +68,14 @@ class UserModelAndViewsTests(TestCase):
         )
         self.assertRedirects(
             ok_resp,
-            "/project/list/",
+            reverse("projects:list"),
             fetch_redirect_response=False,
         )
 
         out_resp = self.client.get(reverse("users:logout"))
         self.assertRedirects(
             out_resp,
-            "/project/list/",
+            reverse("projects:list"),
             fetch_redirect_response=False,
         )
 
@@ -125,7 +127,7 @@ class UserModelAndViewsTests(TestCase):
         self.assertIn("github_url", bad_github_form.errors)
         self.assertIsNotNone(other.pk)
 
-    def test_users_list_filters(self):
+    def test_users_list_and_details(self):
         owner_user = User.objects.create_user(
             email="owner@example.com",
             password="pass",
@@ -136,14 +138,14 @@ class UserModelAndViewsTests(TestCase):
         project = Project.objects.create(
             name="Test Project",
             owner=owner_user,
-            status="open",
+            status=STATUS_OPEN,
         )
         self.user.favorites.add(project)
         project.participants.add(self.user)
 
         self.client.force_login(self.user)
         resp = self.client.get(
-            "/users/list/?filter=owners-of-favorite-projects"
+            f"{reverse('users:list')}?filter=owners-of-favorite-projects"
         )
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(
@@ -155,3 +157,9 @@ class UserModelAndViewsTests(TestCase):
             "filter=owners-of-favorite-projects&",
         )
         self.assertIn(owner_user, list(resp.context["page_obj"]))
+
+        detail_resp = self.client.get(
+            reverse("users:details", kwargs={"user_id": owner_user.pk})
+        )
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertEqual(detail_resp.context["user"], owner_user)
